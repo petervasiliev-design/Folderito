@@ -81,8 +81,13 @@ class SettingsStore(private val context: Context) {
     /** Выбранный скин (цветовая схема); "classic" — стандартная схема приложения. */
     val skinId: Flow<String> = context.dataStore.data.map { p ->
         val stored = p[Keys.SKIN] ?: com.foldersound.ui.theme.Skins.CLASSIC_ID
-        // «Полночь» стала тёмной парой «Стали» — старый выбор переносится
-        if (stored == "midnight") "steel" else stored
+        // «Полночь» стала тёмной парой «Стали», гамма «Янтарь» удалена —
+        // старый выбор переносится
+        when (stored) {
+            "midnight" -> "steel"
+            "custom1" -> com.foldersound.ui.theme.Skins.CLASSIC_ID
+            else -> stored
+        }
     }
 
     suspend fun setSkinId(id: String) {

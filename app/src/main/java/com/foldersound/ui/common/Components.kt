@@ -140,16 +140,16 @@ fun TriCheck(
     val fs = Fs.c
     val filled = state != CheckState.Off
     // незаполненная — прозрачная с рамкой (цвет рамки зависит от контекста),
-    // заполненная — белая на плитках папок / primary в списках
+    // заполненная — белая на плитках папок / оливковая в списках
     val boxColor = when {
         filled && onFolderRow -> Color.White
-        filled -> fs.primary
+        filled -> fs.olive
         else -> Color.Transparent
     }
     val borderColor = when {
         filled && onFolderRow -> Color.White
         onFolderRow -> Color.White.copy(alpha = 0.75f)
-        filled -> fs.primary
+        filled -> fs.olive
         else -> fs.secondary
     }
     val iconTint = if (onFolderRow) fs.primary else Color.White
@@ -527,7 +527,7 @@ fun IconBtn(
 /* ==================== подпись секции ==================== */
 
 @Composable
-fun SectionLabel(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null) {
+fun SectionLabel(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null, count: Int? = null) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) {
             Icon(
@@ -545,6 +545,23 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier, icon: ImageVector?
             fontWeight = FontWeight.W800,
             letterSpacing = 1.6.sp,
         )
+        // кружок с количеством — как у заголовка «Избранное»
+        if (count != null) {
+            Spacer(Modifier.width(8.dp))
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Fs.c.surf2)
+                    .padding(horizontal = 8.dp, vertical = 2.dp),
+            ) {
+                Text(
+                    count.toString(),
+                    color = Fs.c.on2,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.W800,
+                )
+            }
+        }
     }
 }
 

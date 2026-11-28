@@ -89,6 +89,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.boundsInRoot
@@ -144,7 +146,7 @@ import kotlinx.coroutines.delay
 /* ==================== строки дерева ==================== */
 
 private sealed interface Row {
-    data class Label(val text: String) : Row
+    data class Label(val text: String, val count: Int? = null) : Row
     data class FolderRow(
         val node: FolderNode,
         val depth: Int,
@@ -230,7 +232,7 @@ private fun flatten(
     tracksLabel: String,
 ): List<Row> {
     val out = mutableListOf<Row>()
-    if (isRoot && node.children.isNotEmpty()) out += Row.Label(foldersLabel)
+    if (isRoot && node.children.isNotEmpty()) out += Row.Label(foldersLabel, count = node.children.size)
     node.children.values.forEach { child ->
         out += Row.FolderRow(child, depth)
         if (expanded.contains(child.path)) {
@@ -749,7 +751,8 @@ private fun NothingSelectedBar(
                     .size(44.dp)
                     .shadow(8.dp, CircleShape)
                     .clip(CircleShape)
-                    .background(Brush.linearGradient(listOf(fs.fabGradStart, fs.primary)))
+                    // кнопка Play мини-плеера — оливковая, как выбранные галочки
+                    .background(fs.olive)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
@@ -895,6 +898,7 @@ private fun SearchResults(
                 SectionLabel(
                     s.folders,
                     Modifier.padding(start = 20.dp, top = 20.dp, bottom = 8.dp),
+                    count = folderMatches.size,
                 )
             }
             // плоский список строк: найденные папки — свёрнутыми плитками,
@@ -1050,6 +1054,7 @@ private fun LazyListScope.treeRows(
             is Row.Label -> SectionHeader(
                 row.text,
                 Modifier.padding(start = 20.dp, top = 20.dp, bottom = 8.dp),
+                count = row.count,
             )
             is Row.FavoritesCarouselRow -> FavoritesSection(
                 folders = row.folders,
@@ -1126,15 +1131,34 @@ private fun LazyListScope.treeRows(
 
 /** Заголовок корневой секции («ВСЕ ПАПКИ») — капс, крупнее подписей секций. */
 @Composable
-private fun SectionHeader(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text.uppercase(),
-        modifier,
-        color = Fs.c.on,
-        fontSize = 14.sp,
-        fontWeight = FontWeight.W800,
-        letterSpacing = 1.5.sp,
-    )
+private fun SectionHeader(text: String, modifier: Modifier = Modifier, count: Int? = null) {
+    val fs = Fs.c
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text.uppercase(),
+            color = Fs.c.on,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.W800,
+            letterSpacing = 1.5.sp,
+        )
+        // кружок с количеством — как у заголовка «Избранное»
+        if (count != null) {
+            Spacer(Modifier.width(8.dp))
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(fs.surf2)
+                    .padding(horizontal = 8.dp, vertical = 2.dp),
+            ) {
+                Text(
+                    count.toString(),
+                    color = fs.on2,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.W800,
+                )
+            }
+        }
+    }
 }
 
 /** «Избранное»: заголовок со звездой, счётчиком и «Листать» + карусель карточек.
@@ -1205,9 +1229,9 @@ private fun FavoritesSection(
         // боковой отступ = (экран - карточка) / 2: первый/последний элемент
         // тоже может встать точно по центру, соседи выглядывают по краям
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            // карточка ~3/4 ширины экрана: боковой отступ = (экран - карточка) / 2
-            val sidePad = (maxWidth - maxWidth * 0.75f) / 2
-            val cardWidth = maxWidth * 0.75f
+            // карточка ~3/4 ширины экрана + 40dp: боковой отступ = (экран - карточка) / 2
+            val cardWidth = maxWidth * 0.75f + 40.dp
+            val sidePad = (maxWidth - cardWidth) / 2
             val density = LocalDensity.current
             val stepPx = with(density) { (cardWidth + 12.dp).toPx() }
             val fling = remember(stepPx) { BallSettleFling(listState) { stepPx } }
@@ -1263,6 +1287,14 @@ private fun FavoriteCard(
             .clip(RoundedCornerShape(20.dp))
             // фон — ровный, чуть темнее панелей папок (surf3); бордюр — как у панелей папок
             .background(fs.surf3)
+            // золотая полоска во всю высоту по левому краю; контур карточки
+            // (clip 20dp выше по цепочке) сам обрезает её углы
+            .drawBehind {
+                drawRect(
+                    color = fs.audiobooksGradStart,
+                    size = Size(8.dp.toPx(), size.height),
+                )
+            }
             .border(1.dp, fs.secondary, RoundedCornerShape(20.dp))
             // удержание 2 с — меню «избранное / спрятать»
             .holdToggle(timeoutMs = 2_000) {
@@ -1274,7 +1306,8 @@ private fun FavoriteCard(
             .padding(start = 10.dp, end = 18.5.dp, top = 22.dp, bottom = 22.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // контроль выделения — как у строк папок: удержание ~1 с, с числом выбранных
+        // контроль выделения — как у строк папок: удержание ~1 с; вид галочки
+        // всегда одинаковый, число выбранных читается в надписи «X из Y треков»
         Box(
             Modifier
                 .size(38.dp, 40.dp)
@@ -1285,25 +1318,7 @@ private fun FavoriteCard(
                 },
             contentAlignment = Alignment.Center,
         ) {
-            if (selectedCount > 0) {
-                Box(
-                    Modifier
-                        .size(26.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(if (checkState == CheckState.On) fs.audiobooksGradStart else fs.primary),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        if (selectedCount > 99) "99+" else selectedCount.toString(),
-                        color = Color.White,
-                        fontSize = if (selectedCount > 99) 9.sp else 11.sp,
-                        fontWeight = FontWeight.W800,
-                        maxLines = 1,
-                    )
-                }
-            } else {
-                TriCheck(state = checkState, modifier = Modifier.size(38.dp, 40.dp))
-            }
+            TriCheck(state = checkState, modifier = Modifier.size(38.dp, 40.dp))
         }
         Spacer(Modifier.width(4.dp))
         // звезда-бейдж на месте значка папки — только индикатор, без тапа;
@@ -1337,7 +1352,11 @@ private fun FavoriteCard(
                 buildString {
                     val subs = node.children.size
                     if (subs > 0) append("${s.plural(subs, s.pSubfolders)} · ")
-                    append(s.plural(node.allTracks.size, s.pTracks))
+                    if (selectedCount > 0) {
+                        append("${selectedCount} ${s.selOutOf} ${s.plural(node.allTracks.size, s.pTracks)}")
+                    } else {
+                        append(s.plural(node.allTracks.size, s.pTracks))
+                    }
                 },
                 Modifier.padding(top = 1.dp),
                 color = fs.on2,
@@ -1611,33 +1630,15 @@ private fun FolderRowView(
             Modifier
                 .size(38.dp, 44.dp)
                 .clip(CircleShape)
-                // галочка — только удержанием ~1 с (защита от случайных тапов)
+                // галочка — только удержанием ~1 с (защита от случайных тапов);
+                // вид всегда одинаковый, число выбранных — в надписи «X из Y треков»
                 .holdToggle {
                     folderView.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
                     onToggleSel()
                 },
             contentAlignment = Alignment.Center,
         ) {
-            if (selectedCount > 0) {
-                // количество выбранных элементов пишется прямо на контроле папки
-                Box(
-                    Modifier
-                        .size(30.dp)
-                        .clip(RoundedCornerShape(9.dp))
-                        .background(if (checkState == CheckState.On) fs.audiobooksGradStart else fs.primary),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        if (selectedCount > 99) "99+" else selectedCount.toString(),
-                        color = Color.White,
-                        fontSize = if (selectedCount > 99) 10.sp else 13.sp,
-                        fontWeight = FontWeight.W800,
-                        maxLines = 1,
-                    )
-                }
-            } else {
-                TriCheck(state = checkState, modifier = Modifier.size(38.dp, 44.dp))
-            }
+            TriCheck(state = checkState, modifier = Modifier.size(38.dp, 44.dp))
         }
         Icon(
             if (expandedNow) FsIcons.FolderOpen else FsIcons.Folder,
@@ -1679,7 +1680,11 @@ private fun FolderRowView(
             Text(
                 text = buildString {
                     if (subs > 0) append("${s.plural(subs, s.pSubfolders)} · ")
-                    append(s.plural(cnt, s.pTracks))
+                    if (selectedCount > 0) {
+                        append("${selectedCount} ${s.selOutOf} ${s.plural(cnt, s.pTracks)}")
+                    } else {
+                        append(s.plural(cnt, s.pTracks))
+                    }
                 },
                 color = fs.on2,
                 fontSize = 12.sp,
@@ -2177,7 +2182,8 @@ fun SelectionBar(
                 .size(44.dp)
                 .shadow(8.dp, CircleShape)
                 .clip(CircleShape)
-                .background(Brush.linearGradient(listOf(fs.standardGradStart, fs.standardGradEnd)))
+                // кнопка Play мини-плеера — оливковая, как выбранные галочки
+                .background(fs.olive)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,

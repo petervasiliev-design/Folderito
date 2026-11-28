@@ -60,6 +60,8 @@ fun skinFromShort(
             primary = p,
             secondary = sec,
             onAccent = if (p.luminance() > 0.5f) Color(0xFF101018) else Color(0xFFFCFCF8),
+            // «оливковый» акцент выделения — фиксированный во всех схемах
+            olive = Color(0xFF5E7145),
             folderGradStart = lighten(sec, 0.12f),
             folderGradEnd = darken(sec, 0.28f),
             standardGradStart = lighten(a, 0.14f),
@@ -93,7 +95,10 @@ object Skins {
         primary = 0xFF2D3E52,
         secondary = 0xFF41516A,
         accent = 0xFF1C2739,
-    )
+    ).let { s ->
+        // акцент выделения в Сталь — «полночный» тёмно-синий вместо оливкового
+        s.copy(colors = s.colors.copy(olive = Color(0xFF1C2739)))
+    }
 
     private val midnight = skinFromShort(
         id = "steel-dark",
@@ -107,30 +112,8 @@ object Skins {
     )
 
     val all: List<Skin> = listOf(
-        // «Янтарь»: белый фон, янтарная primary, тёмно-синий акцент (формат пользователя;
-        // раньше называлась «Своя»).
-        // Text не был задан — взят равным акценту #232F3E.
-        // Обычные папки заданы вручную — темнее автоправила от Secondary;
-        // стандартные папки (music…) остаются на автоправиле от Accent.
-        skinFromShort(
-            id = "custom1",
-            nameRu = "Янтарь",
-            nameEn = "Amber",
-            text = 0xFF232F3E,
-            background = 0xFFFFFFFF,
-            primary = 0xFFFFD814,
-            secondary = 0xFFE3E6E6,
-            accent = 0xFF232F3E,
-        ).let { s ->
-            s.copy(
-                colors = s.colors.copy(
-                    folderGradStart = Color(0xFF9FA1A1),
-                    folderGradEnd = Color(0xFF666768),
-                ),
-            )
-        },
-
         // «Туман»: кремовый фон, стальной primary, голубой акцент (формат пользователя).
+        // Акцент выделения — тёмный стальной синий (primary схемы) вместо оливкового.
         skinFromShort(
             id = "mist",
             nameRu = "Туман",
@@ -140,7 +123,9 @@ object Skins {
             primary = 0xFF2E4056,
             secondary = 0xFF637C8D,
             accent = 0xFF4C8BAD,
-        ),
+        ).let { s ->
+            s.copy(colors = s.colors.copy(olive = Color(0xFF2E4056)))
+        },
 
         // «Олива»: песочный фон, оливковый primary, терракотовый акцент (формат пользователя).
         // Оба градиента папок заданы вручную: стандартные затемнены на 10%,
@@ -166,7 +151,8 @@ object Skins {
         },
 
         // «Сталь» + её тёмная пара «Полночь»: та же палитра, фон и акцент поменяны местами.
-        steel.copy(darkColors = midnight.colors),
+        // В тёмной паре акцент выделения — светлый полночный синий (виден на тёмном фоне)
+        steel.copy(darkColors = midnight.colors.copy(olive = Color(0xFF41516A))),
     )
 
     fun byId(id: String?): Skin? = all.firstOrNull { it.id == id }

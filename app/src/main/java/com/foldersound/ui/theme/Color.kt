@@ -22,6 +22,9 @@ data class FsColors(
     val primary: Color,
     val secondary: Color,
     val onAccent: Color,
+    // «оливковый» акцент выделения: заливка выбранных галочек и кнопка Play
+    // мини-плеера (одинаков во всех схемах)
+    val olive: Color,
     val folderGradStart: Color,
     val folderGradEnd: Color,
     val standardGradStart: Color,
@@ -50,6 +53,7 @@ val DarkFsColors = FsColors(
     primary = Color(0xFF283C57),
     secondary = Color(0xFF9D7B56),
     onAccent = Color(0xFFF0E3DB),
+    olive = Color(0xFF5E7145),
     // классика (после обмена): музыкальные папки — коричневый градиент,
     // второстепенные — сине-серый
     folderGradStart = Color(0xFFA6B2C1),
@@ -80,6 +84,7 @@ val LightFsColors = FsColors(
     primary = Color(0xFF283C57),
     secondary = Color(0xFF9D7B56),
     onAccent = Color(0xFFF0E3DB),
+    olive = Color(0xFF5E7145),
     // классика (после обмена): музыкальные папки — коричневый градиент,
     // второстепенные — сине-серый
     folderGradStart = Color(0xFFA6B2C1),
