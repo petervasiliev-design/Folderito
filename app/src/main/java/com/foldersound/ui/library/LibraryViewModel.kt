@@ -119,11 +119,6 @@ class LibraryViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { fsApp.settings.saveExpanded(next) }
     }
 
-    /** Свернуть все папки. */
-    fun collapseAll() {
-        setExpanded(emptySet())
-    }
-
     fun toggleFolder(path: String) {
         val next = expanded.value.toMutableSet()
         if (!next.add(path)) next.remove(path)

@@ -85,9 +85,6 @@ fun AppNav(
                 "lib.search", s.search, s.tourSearchText,
             ),
             com.foldersound.ui.tour.TourStep(
-                "lib.collapse", s.collapseAllFolders, s.tourCollapseText,
-            ),
-            com.foldersound.ui.tour.TourStep(
                 "lib.clear", s.clearAll, s.tourClearText,
             ),
             com.foldersound.ui.tour.TourStep(

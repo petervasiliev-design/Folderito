@@ -66,7 +66,6 @@ import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
-import androidx.compose.material.icons.filled.UnfoldLess
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -341,7 +340,6 @@ fun LibraryScreen(
                         lib = lib,
                         onOpenMenu = { drawerOpen = true },
                         onOpenSearch = { vm.openSearch(true) },
-                        onCollapseAll = vm::collapseAll,
                         onClearSelection = vm::clearSelection,
                         canGoToPlayer = selected.isNotEmpty() || isPlaying,
                         onOpenPlayer = ::tryOpenPlayer,
@@ -552,7 +550,6 @@ private fun Header(
     lib: Library?,
     onOpenMenu: () -> Unit,
     onOpenSearch: () -> Unit,
-    onCollapseAll: () -> Unit,
     onClearSelection: () -> Unit,
     canGoToPlayer: Boolean,
     onOpenPlayer: () -> Unit,
@@ -597,14 +594,6 @@ private fun Header(
                 modifier = Modifier.tourTarget("lib.search"),
                 hintTitle = s.search,
                 hintDesc = s.searchDesc,
-            )
-            IconBtn(
-                Icons.Filled.UnfoldLess,
-                s.collapseAllFolders,
-                onCollapseAll,
-                modifier = Modifier.tourTarget("lib.collapse"),
-                hintTitle = s.collapseAllFolders,
-                hintDesc = s.collapseAllDesc,
             )
             IconBtn(
                 Icons.Outlined.Cancel,

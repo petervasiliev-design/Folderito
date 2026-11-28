@@ -29,7 +29,6 @@ import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.UnfoldLess
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -114,7 +113,6 @@ internal const val TOK_BULB = "bulb"
 internal const val TOK_NL = "nl"
 internal const val TOK_BTN_MENU = "btn-menu"
 internal const val TOK_BTN_SEARCH = "btn-search"
-internal const val TOK_BTN_COLLAPSE = "btn-collapse"
 internal const val TOK_BTN_CLEAR = "btn-clear"
 internal const val TOK_BTN_PLAYER = "btn-player"
 
@@ -128,7 +126,6 @@ private val TourPictAliases = mapOf(
     "новая строка" to TOK_NL, "new line" to TOK_NL, "neue zeile" to TOK_NL,
     "кн-меню" to TOK_BTN_MENU, "btn-menu" to TOK_BTN_MENU,
     "кн-поиск" to TOK_BTN_SEARCH, "btn-search" to TOK_BTN_SEARCH,
-    "кн-свернуть" to TOK_BTN_COLLAPSE, "btn-collapse" to TOK_BTN_COLLAPSE,
     "кн-очистить" to TOK_BTN_CLEAR, "btn-clear" to TOK_BTN_CLEAR,
     "кн-плеер" to TOK_BTN_PLAYER, "btn-player" to TOK_BTN_PLAYER,
 )
@@ -139,7 +136,6 @@ private val TourPictRegex = Regex("""\[([A-Za-zА-Яа-яЁё -]+)]""")
 private val TourBtnVectors = mapOf(
     TOK_BTN_MENU to Icons.Filled.Menu,
     TOK_BTN_SEARCH to Icons.Filled.Search,
-    TOK_BTN_COLLAPSE to Icons.Filled.UnfoldLess,
     TOK_BTN_CLEAR to Icons.Outlined.Cancel,
     TOK_BTN_PLAYER to Icons.AutoMirrored.Filled.ArrowForward,
 )
